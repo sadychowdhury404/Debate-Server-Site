@@ -13,7 +13,7 @@ app.get('/',(req,res)=>{
 
 
 //MONGODB START
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.of7fmru.mongodb.net/?appName=Cluster0`;
 
 const client = new MongoClient(uri, {
@@ -30,17 +30,55 @@ async function run() {
     const debateCollection=client.db("debateDB").collection("people")
     await client.connect();
 
-
+// Create User
     app.post("/debate",async(req,res)=>{
       const data=req.body
       const result=await debateCollection.insertOne(data)
       res.send(result)
     })
-
+// Get User
     app.get('/people',async(req,res)=>{
      const data= await debateCollection.find().toArray()
      res.send(data)
     })
+
+    // Get ONe User
+    app.get("/people/:id",async(req,res)=>{
+      const id=req.params.id
+      const data=await debateCollection.findOne({_id:new ObjectId(id)})
+      res.send(data)
+    })
+
+    // Update People with Patch 
+    app.patch("/people/:id",async(req ,res)=>{
+      const id=req.params.id;
+      const filtet={_id:new ObjectId(id)}
+      const newName=req.body.name
+      const updateDoc={
+        $set:{
+          name:newName
+        }
+      }
+      const result=await debateCollection.updateOne(filtet,updateDoc)
+      res.send(result)
+    })
+
+      // Delete using body!
+    // app.delete("/delete",async(req,res)=>{
+    //   const id =req.body.id
+    //   console.log(id)
+    //  const result=await debateCollection.deleteOne()({_id:new ObjectId(id)})
+    //  console.log(result)
+    //   res.send(result)
+    // }) 
+
+    // Delete using params
+  app.delete("/delete/:id",async (req , res)=>{
+    const id=req.params.id
+    console.log(id)
+    const result=await debateCollection.deleteOne({_id:new ObjectId(id)})
+    res.send(result)
+  })
 
 
     await client.db("admin").command({ ping: 1 });
