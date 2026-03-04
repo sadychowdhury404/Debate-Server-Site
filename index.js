@@ -27,11 +27,20 @@ const client = new MongoClient(uri, {
 async function run() {
 
   try {
+
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+
+   
     const debateCollection=client.db("debateDB").collection("people")
     await client.connect();
 
 // Create User
     app.post("/debate",async(req,res)=>{
+      // const filter= await debateCollection.findOne({_id:id})
+      // if(filter && name===name){
+
+      // }
       const data=req.body
       const result=await debateCollection.insertOne(data)
       res.send(result)
@@ -79,11 +88,10 @@ async function run() {
     const result=await debateCollection.deleteOne({_id:new ObjectId(id)})
     res.send(result)
   })
-
-
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+ 
   } 
+
+    
 
   finally {
     // await client.close();
@@ -96,3 +104,4 @@ run().catch(console.dir);
 app.listen(port,()=>{
     console.log(`server is runnig sucessfully at http://localhost:${port}`)
 })
+// module.exports=app
